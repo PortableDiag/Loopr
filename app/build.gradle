@@ -17,8 +17,8 @@ android {
         applicationId "com.loopr.player"
         minSdk 26
         targetSdk 35
-        versionCode 23
-        versionName "1.19"
+        versionCode 24
+        versionName "1.19.1"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         // Filament is the only native code. 64-bit ARM is every phone Loopr runs on, x86_64 the
         // emulator; without these two each 3D model says so instead of crashing.

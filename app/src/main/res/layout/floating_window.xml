@@ -135,4 +135,45 @@
             android:src="@drawable/ic_resize_corner"
             android:contentDescription="@string/float_resize" />
     </FrameLayout>
+
+    <!-- Elapsed and total time, always up. No box, just a shadow, so they sit on any picture
+         without covering it; tabular digits so a ticking clock doesn't jiggle. Above the controls
+         in z-order but not clickable, so the resize grip under the total still takes the touch. -->
+    <TextView
+        android:id="@+id/timeElapsed"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|start"
+        android:layout_marginStart="5dp"
+        android:layout_marginBottom="3dp"
+        android:textColor="#E6FFFFFF"
+        android:textSize="10sp"
+        android:fontFamily="sans-serif-medium"
+        android:fontFeatureSettings="tnum"
+        android:shadowColor="#CC000000"
+        android:shadowRadius="3"
+        android:shadowDx="0"
+        android:shadowDy="1"
+        android:importantForAccessibility="no"
+        tools:ignore="HardcodedText"
+        android:text="0:00" />
+
+    <TextView
+        android:id="@+id/timeTotal"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_marginEnd="5dp"
+        android:layout_marginBottom="3dp"
+        android:textColor="#E6FFFFFF"
+        android:textSize="10sp"
+        android:fontFamily="sans-serif-medium"
+        android:fontFeatureSettings="tnum"
+        android:shadowColor="#CC000000"
+        android:shadowRadius="3"
+        android:shadowDx="0"
+        android:shadowDy="1"
+        android:importantForAccessibility="no"
+        tools:ignore="HardcodedText"
+        android:text="" />
 </FrameLayout>

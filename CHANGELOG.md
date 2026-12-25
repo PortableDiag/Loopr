@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.19.1 — 2026-12-24
+- **Floating windows show the time.** The elapsed time sits in the bottom-left corner and the video's length in the bottom-right, in small shadowed text that stays up over the picture without a box around it. While the controls are showing, the length steps left of the resize grip. The clock reads the player itself, so a window that has stopped playing shows a stopped clock rather than one ticking over a dead picture.
+
 ## 1.19 — 2026-11-12
 - **3D models.** ⋮ › **3D models** shows VRM avatars (0.x and 1.0), GLB and glTF files — the same formats Loopr Desktop opened in 0.2 — in a full-screen viewer: drag to turn, pinch to zoom, two fingers to pan, double tap to reset; Front / Back / Side / Top, Spin, a ☀ Light slider and a choice of background; ⏮ / ⏭ step through the folder. Drawn by Google's Filament in the rest pose with the model's own textures and materials; animation, spring bones, expressions and outlines are not drawn, as on the desktop.
   - Android's media permission doesn't cover model files, so Loopr finds them in its own folder (`Android/data/com.loopr.player/files/Models`), in folders you add with Android's picker, and in files you open. A file manager can open a `.vrm`, `.glb` or `.gltf` straight into the viewer.

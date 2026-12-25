@@ -204,12 +204,14 @@ class FloatingWindowTest {
      *
      * Not "is it black": the transport controls sit in the centre of the window and stay up for
      * good on a window that never plays, so a still black window with buttons on it is not a
-     * uniform rectangle and would pass a blankness check. Motion cannot be faked by chrome.
+     * uniform rectangle and would pass a blankness check. Motion cannot be faked by chrome — except
+     * the corner clock, which ticks, so the bottom strip it sits in is left out of the comparison.
      */
     private fun pictureMoves(frame: Rect): Boolean {
-        val before = capture(frame) ?: return false
+        val picture = Rect(frame).apply { bottom -= (CLOCK_STRIP_DP * density()).roundToInt() }
+        val before = capture(picture) ?: return false
         SystemClock.sleep(700)
-        val after = capture(frame) ?: return false
+        val after = capture(picture) ?: return false
         return !before.contentEquals(after)
     }
 
@@ -477,6 +479,8 @@ class FloatingWindowTest {
     }
 
     private companion object {
+        /** Height of the bottom strip holding the elapsed / total clock (10sp text plus margin). */
+        const val CLOCK_STRIP_DP = 20
         /** No MediaStore row has this id, so opening it raises a genuine playback error. */
         const val MISSING_MEDIA_ID = 987_654_321L
         val FRAME = Regex("""frame=\[(-?\d+),(-?\d+)]\[(-?\d+),(-?\d+)]""")

@@ -20,6 +20,7 @@ import android.view.ViewConfiguration
 import android.view.WindowInsets
 import android.view.WindowManager
 import androidx.appcompat.view.ContextThemeWrapper
+import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.PlaybackException
@@ -55,6 +56,10 @@ class FloatingWindow(
         /** Same tag as the queue diagnostics: `setprop log.tag.LooprQueue DEBUG` turns both on. */
         private const val TAG = "LooprQueue"
         private const val HIDE_DELAY = 3000L
+        /** How often the elapsed time is rewritten while playing; twice a second keeps it on the beat. */
+        private const val TIME_TICK_MS = 500L
+        /** Width of the resize grip in floating_window.xml, which the total time steps around. */
+        private const val RESIZE_GRIP_DP = 30
         /** Below this a window is a thumbnail, not a video. */
         const val MIN_WIDTH_DP = 160
         /**
@@ -204,6 +209,7 @@ class FloatingWindow(
         setupTouch()
         setupResizeHandle()
         setupButtons()
+        placeTotalTime()
         updateAbBadge()
         updateSkipButtons()
 
@@ -222,6 +228,7 @@ class FloatingWindow(
         player.playWhenReady = payload.playing
 
         updateLoopWatcher()
+        updateTimes()
         noteFrames()
         handler.postDelayed(watchdogRunnable, STALL_CHECK_MS)
         scheduleHide()
@@ -246,13 +253,21 @@ class FloatingWindow(
     private val playerListener = object : Player.Listener {
         override fun onPlaybackStateChanged(state: Int) {
             logd("floating state=$state playWhenReady=${player.playWhenReady} pos=${player.currentPosition}")
+            updateTimes()
         }
+
+        override fun onPositionDiscontinuity(
+            oldPosition: Player.PositionInfo,
+            newPosition: Player.PositionInfo,
+            reason: Int,
+        ) = updateTimes()
 
         override fun onIsPlayingChanged(isPlaying: Boolean) {
             binding.btnPlayPause.setImageResource(
                 if (isPlaying) R.drawable.ic_pause else R.drawable.ic_play
             )
             if (isPlaying) scheduleHide() else handler.removeCallbacks(hideRunnable)
+            updateTimes()
         }
 
         override fun onMediaItemTransition(item: MediaItem?, reason: Int) {
@@ -265,6 +280,7 @@ class FloatingWindow(
                 updateLoopWatcher()
                 updateAbBadge()
             }
+            updateTimes()
             logd("floating now playing index=$idx/${queue.size} title=$title")
             service.onWindowTitleChanged()
         }
@@ -989,6 +1005,7 @@ class FloatingWindow(
     private fun showControls() {
         controlsVisible = true
         binding.controls.visibility = View.VISIBLE
+        placeTotalTime()
         updateSkipButtons()
         scheduleHide()
     }
@@ -996,6 +1013,33 @@ class FloatingWindow(
     private fun hideControls() {
         controlsVisible = false
         binding.controls.visibility = View.GONE
+        placeTotalTime()
+    }
+
+    // ---------------- Elapsed / total time ----------------
+
+    /**
+     * Writes the two corner times and, while the video plays, comes back in [TIME_TICK_MS].
+     *
+     * Reads the player's own position, so a stranded (idle) player shows a stopped clock rather
+     * than one that ticks over a dead picture. Paused, it waits for the next listener call.
+     */
+    private fun updateTimes() {
+        handler.removeCallbacks(timeRunnable)
+        if (closed) return
+        val duration = player.duration
+        val known = duration != C.TIME_UNSET && duration > 0
+        val position = player.currentPosition.coerceAtLeast(0L).let { if (known) min(it, duration) else it }
+        binding.timeElapsed.text = VideoAdapter.formatDuration(position)
+        binding.timeTotal.text = if (known) VideoAdapter.formatDuration(duration) else ""
+        if (player.isPlaying) handler.postDelayed(timeRunnable, TIME_TICK_MS)
+    }
+
+    private val timeRunnable = Runnable { updateTimes() }
+
+    /** The resize grip shares the bottom-right corner; step the total aside while it's showing. */
+    private fun placeTotalTime() {
+        binding.timeTotal.translationX = if (controlsVisible) -dp(RESIZE_GRIP_DP).toFloat() else 0f
     }
 
     private val hideRunnable = Runnable { if (controlsVisible) hideControls() }
